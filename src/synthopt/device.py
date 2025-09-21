@@ -47,6 +47,7 @@ class DeviceOptimizer:
             self.pending_x = None
         else:
             dims = [Real(0, 1) for _ in range(len(self.params))]
+
             self.opt = Optimizer(dimensions=dims, base_estimator="GP", acq_func="EI", random_state=42)
             self.pending_x = None
 
