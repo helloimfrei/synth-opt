@@ -12,7 +12,7 @@ Installation:
 4. Install package: `pip install .`
 
 Usage:
-1. Open an Ableton Live set, and make sure you configure the parameters you're interested in (in Serum: Click "Configure", then select each parameter you want to include in optimization). **Important:** For devices without a Configure button (stock plugins), you'll need to group the device into an Instrument Rack and assign macros for each parameter of interest. Otherwise, every parameter of the device will be included (planning to include a cleaner fix for this in the near future)
+1. Open an Ableton Live set, and make sure you configure the parameters you're interested in (For a lot of third-party plugins: Click "Configure", then select each parameter you want to include in optimization). **Important:** For devices without a Configure button (stock plugins), you'll need to group the device into an Instrument Rack and assign/rename macros for each parameter of interest. Otherwise, every parameter of the device will be included (planning to include a cleaner fix for this in the near future). **This is still very buggy, and for some reason if your assigned macros use the default 0-127 mapping, synth-opt's connection to Live will break.**
 2. Run `synth-opt optimize --device <the device you want to optimize: e.g. serum>` in your terminal to launch the optimization session.
 3. That's it! Provide a score from 0-10 for each suggested parameter set, and synth-opt will update the device automatically.
 

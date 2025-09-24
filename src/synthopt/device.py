@@ -3,16 +3,17 @@ import json
 import pickle
 from pathlib import Path
 from skopt import Optimizer
-from skopt.space import Real
+from skopt.space import Real, Integer
+import re
 
 """
 TODO:
-Breaks when devices are inserted before the device of interest
-For stock plugins without a configure button, need a way to filter what parameters are of interest 
-(for now, grouping into Instrument Rack and assigning macros is OK. But need to filter out all default macros that aren't assigned)
+- Breaks when devices are inserted before the device of interest
+- For stock plugins without a configure button, need a way to filter what parameters are of interest 
+- Better parameter range handling (just assuming 0-1 for all third party plugins)
+- maybe a small helper that manually tests the min/max values of each param and stores them
 
 """
-
 class DeviceOptimizer:
     """
     Locate and access parameters of a device in an active Live set.
@@ -20,17 +21,21 @@ class DeviceOptimizer:
     """
 
     def __init__(self, device_name: str, track_name: str = None,
-                 state_file: str = "saved_state/optimizer_state.pkl"):
+                 state_file: str = "saved_state/optimizer_state.pkl",
+                 no_restore: bool = False):
         self.name = device_name
         self.device = self.locate_device(device_name, track_name=track_name)
         self.params = {param.name: param.value[-1] for param in self.device.parameters}
-        self.params.pop("Device On", None)
+        self.params = self._clean_params(self.params)
 
         Path("saved_state").mkdir(parents=True, exist_ok=True)
         self.state_file = Path(state_file)
-
-        # single JSON log file path
         self.params_log = self.state_file.parent / "saved_params.json"
+
+        if no_restore:
+            self.state_file.unlink(missing_ok=True)
+            self.params_log.unlink(missing_ok=True)
+
         if not self.params_log.exists():
             with open(self.params_log, "w") as f:
                 json.dump([], f)  # start with an empty list
@@ -46,7 +51,10 @@ class DeviceOptimizer:
                 self.opt = pickle.load(f)
             self.pending_x = None
         else:
-            dims = [Real(0, 1) for _ in range(len(self.params))]
+            if self.device.name == "Instrument Rack":
+                dims = [Integer(0, 127)  for _ in range(len(self.params))]
+            else:
+                dims = [Real(0, 1) for _ in range(len(self.params))]
 
             self.opt = Optimizer(dimensions=dims, base_estimator="GP", acq_func="EI", random_state=42)
             self.pending_x = None
@@ -61,8 +69,21 @@ class DeviceOptimizer:
         raise Exception(f"No matching device found in Live set for query: {name} on {'any track' if track_name is None else track_name}.")
 
     ## update param attributes
+
+    def _clean_params(self,params,pattern:str = "Macro \d+|Device On"):
+        """
+        Remove unnecessary parameters relating to default macros and device on/off  
+        """
+        filtered = {
+            name: value
+            for name, value in params.items()
+            if not re.search(pattern, name)
+        }
+        return filtered
+
     def get_params(self):
         return self.params
+
 
     def set_params(self, params: dict[str, float]):
         self.params.update(params)
@@ -70,8 +91,7 @@ class DeviceOptimizer:
     ## push/pull param attributes from live
     def refresh_params(self):
         params = {param.name: param.value[-1] for param in self.device.parameters}
-        params.pop("Device On", None)
-        return params
+        return self._clean_params(params)
 
     def push_params(self):
         for param in self.device.parameters:

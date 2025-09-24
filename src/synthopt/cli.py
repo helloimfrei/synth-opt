@@ -8,6 +8,7 @@ def optimize_device(args):
         device_name=args.device,
         track_name=args.track,
         state_file=args.state_file,
+        no_restore=args.no_restore
     )
     if len(opt.params) == 0:
         print(f"No parameters found for device: {args.device}. Configure your parameters in Live and try again!")
@@ -70,6 +71,11 @@ def main():
         "--state-file",
         help="Path to optimizer state file (pickle)",
         default="saved_state/optimizer_state.pkl",
+    )
+    p_opt.add_argument(
+        "--no-restore",
+        action="store_true",
+        help="Do not restore optimizer state from file. Deletes state file and saved parameters!",
     )
     p_opt.set_defaults(func=optimize_device)
 
