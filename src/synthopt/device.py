@@ -8,7 +8,7 @@ import re
 
 """
 TODO:
-- Breaks when devices are inserted before the device of interest
+- (FIXED) Breaks when devices are inserted before the device of interest or new tracks are added
 - For stock plugins without a configure button, need a way to filter what parameters are of interest 
 - Better parameter range handling (just assuming 0-1 for all third party plugins)
 - maybe a small helper that manually tests the min/max values of each param and stores them
@@ -24,6 +24,7 @@ class DeviceOptimizer:
                  state_file: str = "saved_state/optimizer_state.pkl",
                  no_restore: bool = False):
         self.name = device_name
+        self.track_name = track_name
         self.device = self.locate_device(device_name, track_name=track_name)
         self.params = {param.name: param.value[-1] for param in self.device.parameters}
         self.params = self._clean_params(self.params)
@@ -90,10 +91,12 @@ class DeviceOptimizer:
 
     ## push/pull param attributes from live
     def refresh_params(self):
+        self.device = self.locate_device(self.name, track_name=self.track_name)
         params = {param.name: param.value[-1] for param in self.device.parameters}
         return self._clean_params(params)
 
     def push_params(self):
+        self.device = self.locate_device(self.name, track_name=self.track_name)
         for param in self.device.parameters:
             if param.name in self.params:
                 param.value = self.params[param.name]
