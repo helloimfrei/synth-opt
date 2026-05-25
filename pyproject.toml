@@ -1,34 +1,39 @@
-[tool.poetry]
+[project]
 name = "synthopt"
 version = "0.1.0"
 description = "Bayesian optimization for sound design in Ableton Live."
-authors = ["Christian Tapp <christianjtapp@gmail.com>"]
-license = "Apache-2.0"
 readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [
+  { name = "Christian Tapp", email = "christianjtapp@gmail.com" },
+]
+dependencies = [
+  "joblib>=1.5.2,<2",
+  "numpy>=1.26,<2",
+  "packaging>=25.0,<26",
+  "pyaml>=25.7.0,<26",
+  "pyfiglet>=1.0.4,<2",
+  "pylive>=0.4.0,<0.5",
+  "python-osc>=1.9.3,<2",
+  "pyyaml>=6.0.2,<7",
+  "scikit-learn>=1.7.2,<1.8",
+  "scikit-optimize>=0.10.2,<0.11",
+  "scipy>=1.15.3,<1.16",
+  "threadpoolctl>=3.6.0,<4",
+]
 
-[tool.poetry.dependencies]
-python = "^3.10"
+[project.scripts]
+synth-opt = "synthopt.cli:main"
 
-joblib = "1.5.2"
-numpy = "2.2.6"
-packaging = "25.0"
-pyaml = "25.7.0"
-pylive = "0.4.0"
-python-osc = "1.9.3"
-pyyaml = "6.0.2"
-scikit-learn = "1.7.2"
-scikit-optimize = "0.10.2"
-scipy = "1.15.3"
-threadpoolctl = "3.6.0"
-pyfiglet = "^1.0.4"
-ax-platform = "^1.1.2"
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.3"
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<9",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.poetry.scripts]
-synth-opt = "synthopt.cli:main"
+[tool.hatch.build.targets.wheel]
+packages = ["src/synthopt"]

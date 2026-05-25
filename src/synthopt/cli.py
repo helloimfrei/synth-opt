@@ -11,7 +11,12 @@ def optimize_device(args):
         no_restore=args.no_restore
     )
     if len(opt.params) == 0:
-        print(f"No parameters found for device: {args.device}. Configure your parameters in Live and try again!")
+        raw_param_names = ", ".join(opt.raw_params) if opt.raw_params else "none"
+        print(
+            f"No optimizable parameters found for device: {args.device}. "
+            f"AbletonOSC reported these parameters: {raw_param_names}. "
+            "Configure the parameters you want to optimize in Live and try again."
+        )
         return
     print(f"Starting optimization session for device: {args.device}")
     print("Press Ctrl+C to quit.\n")
